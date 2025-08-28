@@ -1,0 +1,169 @@
+*{
+    margin: 0;
+    box-sizing: border-box;
+}
+/* definindo tamanhos */
+body{
+    background-color: #f0f0f0;
+    background-image: url(https://images.unsplash.com/photo-1542779283-429940ce8336?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D);
+    background-size:cover;
+  
+
+}
+header{
+    height: 10vh;
+    border: solid 1px black;
+    margin-bottom: 25px ;
+}
+
+footer{
+    height: 10vh;
+   
+    background-color: black;
+}
+/* alterando o header*/
+header h1{
+    width: 100%;
+    height: 100%;
+    background-color: rgb(0, 0, 0);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+/* alterando o main */
+main{
+    min-height: 80vh;
+    
+}
+main .vitrine{
+    min-height: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 80px;
+    margin-bottom: 30px;
+}
+main .vitrine .cartas{
+    height: 97%;
+    width: 15%;
+    border: solid 2.5px rgb(0, 0, 0);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 10px;
+    border-radius: 10%;
+    background-color: black;
+   
+}
+/* alterando tamanhos das imagens */
+main .vitrine .cartas img{
+    height: 80%;
+    width: 60%;
+}
+/* button */
+/* From Uiverse.io by JaydipPrajapati1910 */ 
+.button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px 15px;
+  gap: 15px;
+  background-color: #181717;
+  outline: 3px #181717 solid;
+  outline-offset: -3px;
+  border-radius: 5px;
+  border: none;
+  cursor: pointer;
+  transition: 400ms;
+  margin-bottom: 10px;
+}
+
+.button .text {
+  color:    rgb(255, 0, 0);
+  font-weight: 700;
+  font-size: 1em;
+  transition: 400ms;
+}
+
+.button svg path {
+  transition: 400ms;
+}
+
+.button:hover {
+  background-color: transparent;
+}
+
+.button:hover .text {
+  color: #ffffff;
+}
+
+.button:hover svg path {
+  fill: #181717;
+}
+/* tamanho de intens e afins*/
+h2{
+    color: white;
+    text-align: center;
+    margin-top: 12px;
+    margin-bottom: 5px;
+}
+h3{
+    color: rgb(255, 0, 0);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

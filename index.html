@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PokéMarket - A Loja Futurista de Cartas Pokémon</title>
+    <!-- Incluindo Tailwind CSS para um design rápido e moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Incluindo Font Awesome para ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        
+        /* Paleta de Cores Futurista */
+        :root {
+            --primary-bg: #1e1e2d; /* Azul escuro quase preto */
+            --secondary-bg: #2d2d44; /* Azul/roxo escuro */
+            --accent-purple: #9d50e8; /* Roxo vibrante */
+            --accent-orange: #ff6b6b; /* Laranja/vermelho vibrante */
+            --text-light: #f1f2f6; /* Cinza claro */
+            --text-dark: #3a3a4c;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-light);
+            /* GIF de fundo */
+            background-image: url('https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExdGEwNnNwNmFzY3JsbjEzZGRjYWtqNnVmc3llMXR1MThyOGJvOXZzciZlcD12MV9pbnRlcm5hbGdfZ2lmX2J5X2lkJmN0PWc/fSRQtBAzrPokPCItuu/giphy.gif');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            padding-top: 6rem; /* Espaçamento para a navbar fixa */
+        }
+
+        /* Animações e transições suaves */
+        * {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Classes de utilidade e animações */
+        .card-bg {
+            background-color: var(--secondary-bg);
+            border: 2px solid var(--accent-purple);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-primary {
+            background-color: var(--accent-orange);
+            color: var(--text-light);
+            font-weight: bold;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.3); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        .pulse-effect {
+            position: relative;
+        }
+        .pulse-effect:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--accent-purple);
+            border-radius: 9999px;
+            animation: pulse-ring 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+            z-index: -1;
+        }
+
+        /* Estilos do carrossel */
+        .carousel-container {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+            overflow: hidden;
+            padding: 2rem 0;
+        }
+
+        .carousel {
+            display: flex;
+            transition: transform 0.5s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+
+        .carousel-card {
+            min-width: 33.333%;
+            max-width: 33.333%;
+            box-sizing: border-box;
+            padding: 1rem;
+            transform: scale(0.9);
+            opacity: 0.5;
+            filter: blur(2px);
+            pointer-events: none;
+        }
+
+        .carousel-card.active {
+            transform: scale(1);
+            opacity: 1;
+            filter: blur(0);
+            pointer-events: auto;
+        }
+
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(30, 30, 45, 0.7);
+            color: var(--text-light);
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            z-index: 10;
+        }
+
+        .carousel-btn.left { left: 10px; }
+        .carousel-btn.right { right: 10px; }
+
+        /* Estilos do modal (geral) */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(1.1);
+            transition: visibility 0s linear 0.25s, opacity 0.25s 0s, transform 0.25s;
+        }
+        .modal.show {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+            transition: visibility 0s linear 0s, opacity 0.25s 0s, transform 0.25s;
+        }
+
+        /* Estilos do conteúdo do modal */
+        .modal-content {
+            background-color: var(--secondary-bg);
+            padding: 2rem;
+            border-radius: 1rem;
+            width: 90%;
+            max-width: 800px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            border: 2px solid var(--accent-purple);
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--accent-orange);
+            line-height: 1;
+        }
+        
+        /* Estilos para o pop-up de login aprimorado */
+        .login-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            background-color: var(--secondary-bg);
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 0 30px rgba(157, 80, 232, 0.5);
+            border: 3px solid var(--accent-purple);
+            z-index: 101;
+            visibility: hidden;
+            opacity: 0;
+        }
+
+        .login-popup.show {
+            visibility: visible;
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            animation: glow 1.5s infinite alternate;
+        }
+
+        .login-popup input {
+            background-color: var(--primary-bg);
+            border-color: var(--accent-purple);
+            color: var(--text-light);
+            transition: all 0.3s ease;
+        }
+
+        .login-popup input:focus {
+            outline: none;
+            box-shadow: 0 0 10px var(--accent-purple);
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 15px rgba(157, 80, 232, 0.5); }
+            to { box-shadow: 0 0 30px rgba(157, 80, 232, 0.8); }
+        }
+        
+        /* Estilos para o carrinho e catálogo */
+        .cart-modal-content {
+            border-color: var(--accent-orange);
+            animation: pulse-border 2s infinite;
+        }
+
+        .cart-item {
+            border-bottom: 1px solid rgba(241, 242, 246, 0.1);
+        }
+
+        .add-to-cart-btn {
+            background-color: var(--accent-orange);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: bold;
+        }
+        
+        .add-to-cart-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Animação para a notificação do carrinho */
+        #cart-notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 200;
+            transform: translateX(120%);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #cart-notification.show {
+            transform: translateX(0);
+        }
+
+        /* Estilo da barra de busca */
+        .search-container {
+            position: relative;
+        }
+        #search-input {
+            width: 0;
+            opacity: 0;
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: all 0.3s ease-in-out;
+            background-color: var(--secondary-bg);
+            border: 2px solid var(--accent-purple);
+        }
+        #search-input.show {
+            width: 200px;
+            opacity: 1;
+            transform: scaleX(1);
+            margin-right: 1rem;
+        }
+    </style>
+</head>
+<body class="bg-primary-bg text-text-light">
+
+    <!-- Navbar -->
+    <header class="bg-secondary-bg p-6 shadow-lg fixed top-0 left-0 right-0 z-50">
+        <nav class="container mx-auto flex justify-between items-center">
+            <h1 class="text-4xl font-bold text-accent-orange">Poké<span class="text-accent-purple">Market</span></h1>
+            <div class="flex-grow flex justify-center space-x-6">
+                <a href="#home" class="text-text-light hover:text-accent-orange transition-colors duration-300">Início</a>
+                <a href="#products" class="text-text-light hover:text-accent-orange transition-colors duration-300">Produtos</a>
+                <a href="#contact" class="text-text-light hover:text-accent-orange transition-colors duration-300">Contato</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="search-container flex items-center">
+                    <input type="text" id="search-input" placeholder="Buscar cartas..." class="p-2 rounded-lg border focus:outline-none">
+                    <button id="search-btn" class="text-text-light hover:text-accent-orange transition-colors duration-300">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+                <button id="cart-btn" class="text-text-light hover:text-accent-orange transition-colors duration-300 relative pulse-effect">
+                    <i class="fas fa-shopping-cart text-2xl"></i>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-accent-orange text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                </button>
+                <button id="login-btn" class="btn-primary">
+                    <i class="fas fa-user mr-2"></i> Login
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Modal do Carrinho -->
+    <div id="cart-modal" class="modal">
+        <div class="modal-content cart-modal-content">
+            <span class="close-btn">&times;</span>
+            <h2 class="text-3xl font-bold mb-6 text-center text-accent-purple">Seu Carrinho Pokémon</h2>
+            <div id="cart-items" class="space-y-4 max-h-80 overflow-y-auto">
+                <!-- Itens do carrinho serão inseridos aqui via JS -->
+                <p class="text-text-light text-center opacity-70">Seu carrinho está vazio.</p>
+            </div>
+            <div class="mt-6 border-t border-secondary-bg pt-4">
+                <p class="text-2xl font-bold text-center">Total: <span id="cart-total" class="text-accent-orange">R$ 0,00</span></p>
+                <button class="w-full mt-4 py-3 bg-green-500 hover:bg-green-600 rounded-lg font-bold">Finalizar Compra</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Detalhes do Produto -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <div id="product-details" class="flex flex-col md:flex-row items-center md:items-start gap-8">
+                <!-- Detalhes do produto serão inseridos aqui via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Pop-up de Login -->
+    <div id="login-popup" class="login-popup">
+        <button id="close-login-btn" class="close-btn">&times;</button>
+        <div class="modal-content-login">
+            <h2 class="text-3xl font-bold mb-6 text-center text-accent-purple">Login PokéMarket</h2>
+            <form class="space-y-4">
+                <input type="email" placeholder="E-mail do Treinador" class="w-full p-3 bg-secondary-bg rounded-lg border border-accent-purple focus:outline-none focus:ring-2 focus:ring-accent-purple" required>
+                <input type="password" placeholder="Senha Secreta" class="w-full p-3 bg-secondary-bg rounded-lg border border-accent-purple focus:outline-none focus:ring-2 focus:ring-accent-purple" required>
+                <button type="submit" class="w-full py-3 bg-accent-orange hover:bg-red-700 rounded-lg font-bold transition-transform transform hover:scale-105">Entrar</button>
+            </form>
+            <p class="text-center text-text-light mt-4 opacity-70">Ainda não tem conta? <a href="#" class="text-accent-purple hover:underline">Cadastre-se</a></p>
+        </div>
+    </div>
+
+    <!-- Notificação de Adição ao Carrinho -->
+    <div id="cart-notification" class="hidden">
+        <i class="fas fa-check-circle mr-2"></i>
+        <span id="notification-message"></span>
+    </div>
+
+    <!-- Conteúdo Principal -->
+    <main class="py-12">
+        <!-- Seção de destaque com carrossel -->
+        <section id="products" class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center mb-10 text-accent-orange">Destaques do Site</h2>
+            
+            <div class="carousel-container">
+                <div id="carousel" class="carousel">
+                    <!-- Cards do carrossel serão gerados via JS -->
+                </div>
+                <button id="prev-btn" class="carousel-btn left"><i class="fas fa-chevron-left"></i></button>
+                <button id="next-btn" class="carousel-btn right"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </section>
+
+        <!-- Seção de todos os produtos -->
+        <section class="container mx-auto mt-16 px-4">
+            <h2 class="text-4xl font-bold text-center mb-10 text-accent-orange">Todas as Cartas</h2>
+            <div id="all-cards" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-8">
+                <!-- Cards de produtos serão gerados via JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="bg-secondary-bg py-6 text-center text-text-light opacity-70">
+        <p>&copy; 2025 PokéMarket. Todos os direitos reservados.</p>
+    </footer>
+
+    <script>
+        // Dados de exemplo das cartas
+        const pokemonCards = [
+            { id: 1, name: 'Charizard', image: 'https://images.pokemontcg.io/base1/4_hires.png', price: 1500.00, description: 'Uma carta holográfica rara do Charizard de primeira edição. Em perfeito estado. Ataques: Lança-chamas (100 de dano).', type: 'Fogo', hp: 120 },
+            { id: 2, name: 'Blastoise', image: 'https://images.pokemontcg.io/base1/2_hires.png', price: 800.00, description: 'Um Blastoise de base set. Carta icônica e poderosa. Ataques: Canhão de Água (80 de dano).', type: 'Água', hp: 100 },
+            { id: 3, name: 'Venusaur', image: 'https://images.pokemontcg.io/base1/15_hires.png', price: 750.00, description: 'Carta holográfica do Venusaur. Uma das cartas mais clássicas. Ataques: Semente Paralizante (30 de dano, 50% de chance de paralisia).', type: 'Planta', hp: 100 },
+            { id: 4, name: 'Pikachu', image: 'https://images.pokemontcg.io/base1/58_hires.png', price: 50.00, description: 'Uma carta do Pikachu de base set. Item de colecionador. Ataques: Choque do Trovão (20 de dano).', type: 'Elétrico', hp: 60 },
+            { id: 5, name: 'Mewtwo', image: 'https://images.pokemontcg.io/base1/10_hires.png', price: 600.00, description: 'Carta do poderoso Mewtwo. Um item lendário para qualquer coleção. Ataques: Raio Psíquico (60 de dano).', type: 'Psíquico', hp: 70 },
+            { id: 6, name: 'Snorlax', image: 'https://images.pokemontcg.io/base1/5_hires.png', price: 90.00, description: 'Carta do Snorlax. Adormece no campo de batalha e se cura. Ataques: Bater (20 de dano).', type: 'Normal', hp: 100 },
+            { id: 7, name: 'Gengar', image: 'https://images.pokemontcg.io/ex6/98_hires.png', price: 200.00, description: 'Uma carta do Gengar da era EX. Assustadoramente forte. Ataques: Pesar (40 de dano).', type: 'Fantasma', hp: 80 },
+            { id: 8, name: 'Alakazam', image: 'https://images.pokemontcg.io/base1/1_hires.png', price: 120.00, description: 'O Pokémon psíquico com o QI mais alto. Uma carta poderosa e estratégica. Ataques: Força Psíquica (10 de dano + 10 por energia).', type: 'Psíquico', hp: 80 },
+            { id: 9, name: 'Dragonite', image: 'https://images.pokemontcg.io/base2/4_hires.png', price: 300.00, description: 'Um Dragonite do conjunto Jungle. Um Pokémon lendário do tipo dragão. Ataques: Tufão (40 de dano).', type: 'Dragão', hp: 100 },
+            { id: 10, name: 'Mew', image: 'https://images.pokemontcg.io/ex7/12_hires.png', price: 400.00, description: 'A carta de um dos Pokémon mais raros. Item de colecionador. Ataques: Transformação.', type: 'Psíquico', hp: 60 },
+        ];
+
+        // Seção do Carrossel
+        const carousel = document.getElementById('carousel');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        let currentIndex = 0;
+
+        function createCarouselCard(card) {
+            const cardElement = document.createElement('div');
+            cardElement.classList.add('carousel-card', 'p-4', 'card-bg', 'rounded-lg', 'shadow-xl', 'text-center', 'cursor-pointer', 'flex', 'flex-col', 'items-center', 'justify-between');
+            cardElement.innerHTML = `
+                <img src="${card.image}" alt="${card.name}" class="w-full h-auto object-contain rounded-md mb-4 aspect-[4/5]"/>
+                <h3 class="text-2xl font-bold mb-2 text-accent-purple">${card.name}</h3>
+                <p class="text-xl font-bold text-accent-orange">R$ ${card.price.toFixed(2)}</p>
+                <button class="add-to-cart-btn mt-4 w-full" data-id="${card.id}">
+                    Adicionar ao Carrinho
+                </button>
+            `;
+            cardElement.addEventListener('click', (event) => {
+                if (!event.target.closest('.add-to-cart-btn')) {
+                    showProductModal(card);
+                }
+            });
+            return cardElement;
+        }
+
+        function renderCarousel() {
+            carousel.innerHTML = '';
+            const numCards = pokemonCards.length;
+            for (let i = 0; i < numCards; i++) {
+                const card = pokemonCards[i];
+                const cardElement = createCarouselCard(card);
+                carousel.appendChild(cardElement);
+            }
+            updateCarouselPosition();
+        }
+
+        function updateCarouselPosition() {
+            const totalCards = pokemonCards.length;
+            if (totalCards === 0) return;
+            const cardWidth = carousel.children[0].offsetWidth + (parseFloat(getComputedStyle(carousel.children[0]).paddingLeft) * 2);
+            carousel.style.transform = `translateX(${-currentIndex * cardWidth}px)`;
+
+            // Atualiza a classe ativa para a animação
+            document.querySelectorAll('.carousel-card').forEach((card, index) => {
+                if (index === currentIndex || index === (currentIndex + 1) % totalCards || index === (currentIndex - 1 + totalCards) % totalCards) {
+                    card.classList.add('active');
+                } else {
+                    card.classList.remove('active');
+                }
+            });
+        }
+
+        prevBtn.addEventListener('click', () => {
+            const totalCards = pokemonCards.length;
+            if (totalCards === 0) return;
+            currentIndex = (currentIndex - 1 + totalCards) % totalCards;
+            updateCarouselPosition();
+        });
+
+        nextBtn.addEventListener('click', () => {
+            const totalCards = pokemonCards.length;
+            if (totalCards === 0) return;
+            currentIndex = (currentIndex + 1) % totalCards;
+            updateCarouselPosition();
+        });
+
+        // Seção de todos os produtos
+        const allCardsContainer = document.getElementById('all-cards');
+        const searchInput = document.getElementById('search-input');
+        
+        function renderAllCards(filteredCards = pokemonCards) {
+            allCardsContainer.innerHTML = '';
+            if (filteredCards.length === 0) {
+                 allCardsContainer.innerHTML = `<p class="col-span-full text-center text-lg text-text-light opacity-70">Nenhuma carta encontrada. Tente outra busca!</p>`;
+                 return;
+            }
+
+            filteredCards.forEach(card => {
+                const cardElement = document.createElement('div');
+                cardElement.classList.add('card-bg', 'rounded-lg', 'shadow-xl', 'p-4', 'text-center', 'transform', 'hover:scale-105', 'hover:shadow-2xl', 'transition-all', 'duration-300', 'flex', 'flex-col', 'items-center', 'justify-between', 'cursor-pointer');
+                cardElement.innerHTML = `
+                    <img src="${card.image}" alt="${card.name}" class="w-full h-auto object-contain rounded-md mb-4 aspect-[4/5]"/>
+                    <h3 class="text-xl font-bold mb-2 text-accent-purple">${card.name}</h3>
+                    <p class="text-lg font-bold text-accent-orange">R$ ${card.price.toFixed(2)}</p>
+                    <button class="add-to-cart-btn mt-4 w-full" data-id="${card.id}">
+                        Adicionar ao Carrinho
+                    </button>
+                `;
+                cardElement.addEventListener('click', (event) => {
+                    if (!event.target.closest('.add-to-cart-btn')) {
+                        showProductModal(card);
+                    }
+                });
+                allCardsContainer.appendChild(cardElement);
+            });
+        }
+
+        // Sistema do Carrinho
+        let cart = [];
+        const cartCount = document.getElementById('cart-count');
+        const cartItemsContainer = document.getElementById('cart-items');
+        const cartTotalDisplay = document.getElementById('cart-total');
+        const cartBtn = document.getElementById('cart-btn');
+        const cartModal = document.getElementById('cart-modal');
+        const closeBtns = document.querySelectorAll('.close-btn');
+        const cartNotification = document.getElementById('cart-notification');
+        const notificationMessage = document.getElementById('notification-message');
+
+        document.addEventListener('click', (event) => {
+            if (event.target.closest('.add-to-cart-btn')) {
+                const cardId = parseInt(event.target.closest('.add-to-cart-btn').dataset.id);
+                addToCart(cardId);
+            }
+        });
+
+        function addToCart(id) {
+            const card = pokemonCards.find(c => c.id === id);
+            const existingItem = cart.find(item => item.id === id);
+
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ ...card, quantity: 1 });
+            }
+            updateCartUI();
+            showCartNotification(card);
+        }
+
+        function updateCartUI() {
+            cartCount.textContent = cart.reduce((total, item) => total + item.quantity, 0);
+            cartItemsContainer.innerHTML = '';
+            let total = 0;
+
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p class="text-text-light text-center opacity-70">Seu carrinho está vazio.</p>';
+            } else {
+                cart.forEach(item => {
+                    const itemElement = document.createElement('div');
+                    itemElement.classList.add('flex', 'justify-between', 'items-center', 'p-2', 'bg-secondary-bg', 'rounded-lg', 'cart-item');
+                    itemElement.innerHTML = `
+                        <div class="flex items-center space-x-4">
+                            <img src="${item.image}" alt="${item.name}" class="w-12 h-12 rounded-full object-cover border border-accent-purple">
+                            <div>
+                                <h4 class="font-bold text-accent-purple">${item.name}</h4>
+                                <p class="text-sm text-text-light opacity-70">R$ ${item.price.toFixed(2)} x ${item.quantity}</p>
+                            </div>
+                        </div>
+                        <p class="font-bold text-lg text-accent-orange">R$ ${(item.price * item.quantity).toFixed(2)}</p>
+                    `;
+                    cartItemsContainer.appendChild(itemElement);
+                    total += item.price * item.quantity;
+                });
+            }
+            cartTotalDisplay.textContent = `R$ ${total.toFixed(2)}`;
+        }
+
+        function showCartNotification(card) {
+            notificationMessage.textContent = `${card.name} adicionado(a) ao carrinho!`;
+            cartNotification.classList.remove('hidden');
+            setTimeout(() => {
+                cartNotification.classList.add('show');
+            }, 10);
+            setTimeout(() => {
+                cartNotification.classList.remove('show');
+                setTimeout(() => {
+                    cartNotification.classList.add('hidden');
+                }, 500);
+            }, 3000);
+        }
+
+        // Modal de Detalhes do Produto
+        const productModal = document.getElementById('product-modal');
+        const productDetailsContainer = document.getElementById('product-details');
+
+        function showProductModal(card) {
+            productDetailsContainer.innerHTML = `
+                <img src="${card.image}" alt="${card.name}" class="w-full md:w-1/2 object-contain rounded-lg aspect-[4/5] shadow-2xl animate-fade-in-up border-2 border-accent-purple"/>
+                <div class="space-y-4 md:w-1/2">
+                    <h3 class="text-4xl font-bold text-accent-purple">${card.name}</h3>
+                    <p class="text-xl font-bold text-accent-orange">Preço: R$ ${card.price.toFixed(2)}</p>
+                    <div class="text-text-light opacity-80">
+                        <p><strong>Tipo:</strong> ${card.type}</p>
+                        <p><strong>HP:</strong> ${card.hp}</p>
+                    </div>
+                    <p class="text-text-light">${card.description}</p>
+                    <button class="btn-primary w-full mt-4" onclick="addToCart(${card.id}); productModal.classList.remove('show');">
+                        Adicionar ao Carrinho
+                    </button>
+                </div>
+            `;
+            productModal.classList.add('show');
+        }
+
+        // Lógica dos modais e pop-ups
+        const loginBtn = document.getElementById('login-btn');
+        const loginPopup = document.getElementById('login-popup');
+        const closeLoginBtn = document.getElementById('close-login-btn');
+        const searchBtn = document.getElementById('search-btn');
+        let searchIsVisible = false;
+
+        cartBtn.addEventListener('click', () => {
+            cartModal.classList.add('show');
+        });
+
+        loginBtn.addEventListener('click', () => {
+            loginPopup.classList.add('show');
+        });
+        
+        closeLoginBtn.addEventListener('click', () => {
+            loginPopup.classList.remove('show');
+        });
+
+        searchBtn.addEventListener('click', () => {
+            searchIsVisible = !searchIsVisible;
+            if (searchIsVisible) {
+                searchInput.classList.add('show');
+                searchInput.focus();
+            } else {
+                searchInput.classList.remove('show');
+            }
+        });
+
+        // Fechar modais
+        closeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                btn.closest('.modal').classList.remove('show');
+            });
+        });
+
+        window.addEventListener('click', (event) => {
+            if (event.target === cartModal) {
+                cartModal.classList.remove('show');
+            }
+            if (event.target === productModal) {
+                productModal.classList.remove('show');
+            }
+        });
+        
+        searchInput.addEventListener('input', (event) => {
+            const query = event.target.value.toLowerCase();
+            const filteredCards = pokemonCards.filter(card => card.name.toLowerCase().includes(query));
+            renderAllCards(filteredCards);
+        });
+
+        // Inicializar a página
+        window.onload = () => {
+            renderCarousel();
+            renderAllCards();
+            updateCartUI();
+        };
+    </script>
+</body>
+</html>
